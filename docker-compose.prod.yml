@@ -1,0 +1,73 @@
+version: '3.8'
+
+# ============================================================
+# 生产环境 Docker Compose 配置
+# 使用方式：docker compose -f docker-compose.prod.yml up -d
+# 环境变量：复制 .env.example 为 .env 并按需修改
+# ============================================================
+
+services:
+  m3u8-downloader:
+    # 使用预构建镜像（推荐生产环境使用固定版本标签）
+    # 多架构镜像支持 linux/amd64（x86 NAS）和 linux/arm64（ARM NAS）
+    image: m3u8-web-downloader:latest
+    # 如需本地构建，取消下方注释并注释上方 image 行：
+    # build:
+    #   context: .
+    #   args:
+    #     - TARGETARCH=${TARGETARCH:-amd64}
+    container_name: m3u8-web-downloader
+    ports:
+      - "${PORT:-5268}:5268"
+      # HTTPS 端口（启用 HTTPS 时取消注释）
+      # - "${HTTPS_PORT:-5269}:5269"
+    volumes:
+      # 数据库持久化目录
+      - ./data:/data
+      # 视频文件持久化目录
+      - ./downloads:/downloads
+      # SSL 证书目录（启用 HTTPS 时取消注释，将宿主机证书目录挂载到容器）
+      # - /path/to/certs:/data/certs:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=${PORT:-5268}
+      - MAX_CONCURRENT=${MAX_CONCURRENT:-3}
+      - DOWNLOAD_DIR=${DOWNLOAD_DIR:-/downloads}
+      - DATABASE_PATH=${DATABASE_PATH:-/data/tasks.db}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - FFMPEG_PATH=${FFMPEG_PATH:-/app/bin/ffmpeg}
+      - TEMP_DIR=${TEMP_DIR:-/downloads/.temp}
+      - CORS_ORIGIN=${CORS_ORIGIN:-*}
+      # NAS 部署：设置为宿主机用户的 UID/GID，避免文件权限问题
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      # HTTPS 配置（可选，证书文件存在时自动启用）
+      # - HTTPS_PORT=${HTTPS_PORT:-5269}
+      # - SSL_CERT_PATH=${SSL_CERT_PATH:-/data/certs/cert.pem}
+      # - SSL_KEY_PATH=${SSL_KEY_PATH:-/data/certs/key.pem}
+    # 生产环境：容器异常退出后自动重启
+    restart: always
+    # 资源限制：防止单个容器占用过多系统资源
+    deploy:
+      resources:
+        limits:
+          # 内存上限：512MB，可根据并发任务数适当调整
+          # MAX_CONCURRENT=3 时建议 512MB，MAX_CONCURRENT=6 时建议 1GB
+          memory: 512M
+        reservations:
+          # 内存预留：保证容器至少可用 128MB
+          memory: 128M
+    # 生产环境日志驱动：使用 json-file 并限制日志文件大小，防止磁盘占满
+    logging:
+      driver: json-file
+      options:
+        # 单个日志文件最大 10MB
+        max-size: "10m"
+        # 最多保留 5 个日志文件（共最多 50MB）
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5268/api/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

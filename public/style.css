@@ -1,0 +1,1266 @@
+﻿/* ============================================================
+   M3U8 Web 下载器 - 全局样式
+   深色主题，单列居中布局，响应式设计
+   ============================================================ */
+
+/* ---------- CSS 变量定义 ---------- */
+:root {
+  /* ── 背景色层级 ── */
+  --bg-base:        #0d1117;
+  --bg-surface:     #161b22;
+  --bg-elevated:    #1c2128;
+  --bg-overlay:     #21262d;
+
+  /* ── 主色调 ── */
+  --color-primary:       #58a6ff;
+  --color-primary-hover: #79b8ff;
+  --color-primary-muted: rgba(88, 166, 255, 0.15);
+
+  /* ── 语义色 ── */
+  --color-success:       #3fb950;
+  --color-success-hover: #56d364;
+  --color-success-muted: rgba(63, 185, 80, 0.15);
+
+  --color-warning:       #d29922;
+  --color-warning-hover: #e3b341;
+  --color-warning-muted: rgba(210, 153, 34, 0.15);
+
+  --color-error:         #f85149;
+  --color-error-hover:   #ff7b72;
+  --color-error-muted:   rgba(248, 81, 73, 0.15);
+
+  --color-purple:        #bc8cff;
+  --color-purple-hover:  #d2a8ff;
+  --color-purple-muted:  rgba(188, 140, 255, 0.15);
+
+  --color-grey:          #8b949e;
+  --color-grey-muted:    rgba(139, 148, 158, 0.15);
+
+  /* ── 文字色 ── */
+  --text-primary:   #e6edf3;
+  --text-secondary: #8b949e;
+  --text-muted:     #6e7681;
+
+  /* ── 边框色 ── */
+  --border-default:  #30363d;
+  --border-muted:    #21262d;
+  --border-emphasis: #58a6ff;
+
+  /* ── 圆角 ── */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  16px;
+  --radius-full: 9999px;
+
+  /* ── 阴影 ── */
+  --shadow-sm:  0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md:  0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg:  0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 3px rgba(88, 166, 255, 0.3);
+
+  /* ── 过渡 ── */
+  --transition-fast:   0.15s ease;
+  --transition-normal: 0.25s ease;
+  --transition-slow:   0.4s ease;
+
+  /* ── 间距 ── */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  16px;
+  --space-lg:  20px;
+  --space-xl:  24px;
+  --space-2xl: 32px;
+}
+
+/* ---------- 全局重置与基础样式 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ---------- 页面头部 ---------- */
+.app-header {
+  background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1c2128 100%);
+  border-bottom: 1px solid var(--border-default);
+  padding: 20px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头部装饰光晕（伪元素） */
+.app-header::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: 50%; transform: translateX(-50%);
+  width: 300px; height: 80px;
+  background: radial-gradient(ellipse, rgba(88, 166, 255, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.app-title {
+  color: var(--text-primary);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.app-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 4px;
+}
+
+/* 右上角设置按钮 */
+.btn-settings {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.btn-settings:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-muted);
+}
+
+/* 设置弹窗宽度 */
+.modal-box--settings {
+  max-width: 520px;
+  width: calc(100% - 32px);
+}
+
+/* 设置项分组 */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.settings-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.settings-input {
+  width: 100%;
+}
+
+/* 两列并排的设置行 */
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  align-items: end;
+}
+
+.settings-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+/* settings-group 之间的间距 */
+.modal-box--settings .settings-group + .settings-group,
+.modal-box--settings > .settings-group {
+  margin-top: var(--space-md);
+}
+
+/* ---------- 主内容区域：居中单列，最大宽度 900px ---------- */
+.app-main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ---------- 通用区域容器 ---------- */
+.section {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+/* 区域标题 */
+.section-title {
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+/* ---------- 通用按钮样式 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 6px 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+              transform var(--transition-fast),
+              opacity var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* 主要按钮（蓝色） */
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #3a8eef;
+}
+
+/* 次要按钮（深蓝） */
+.btn-secondary {
+  background-color: var(--bg-overlay);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #1a4a80;
+}
+
+/* 小尺寸按钮 */
+.btn-sm {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
+}
+
+/* 禁用状态：半透明 */
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 任务操作按钮颜色 */
+.btn-pause   { background-color: var(--color-warning); color: #fff; }
+.btn-resume  { background-color: var(--color-success);  color: #fff; }
+.btn-cancel  { background-color: var(--color-error);    color: #fff; }
+.btn-retry   { background-color: var(--color-primary);  color: #fff; }
+.btn-delete  { background-color: var(--color-error);    color: #fff; }
+.btn-play    { background-color: var(--color-purple);   color: #fff; }
+.btn-download { background-color: var(--color-success); color: #fff; }
+
+.btn-pause:hover:not(:disabled)    { background-color: var(--color-warning-hover); }
+.btn-resume:hover:not(:disabled)   { background-color: var(--color-success-hover); }
+.btn-cancel:hover:not(:disabled)   { background-color: var(--color-error-hover); }
+.btn-retry:hover:not(:disabled)    { background-color: var(--color-primary-hover); }
+.btn-delete:hover:not(:disabled)   { background-color: var(--color-error-hover); }
+.btn-play:hover:not(:disabled)     { background-color: var(--color-purple-hover); }
+.btn-download:hover:not(:disabled) { background-color: var(--color-success-hover); }
+
+/* ---------- URL 输入区域 ---------- */
+.url-section .input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.url-input {
+  flex: 1;
+  padding: 12px 16px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.url-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.url-input:focus {
+  border-color: var(--border-emphasis);
+  box-shadow: var(--shadow-focus);
+}
+
+/* ---------- 解析状态提示与加载指示器 ---------- */
+.parse-status {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+  color: var(--text-secondary);
+}
+
+.parse-status.success {
+  color: var(--color-success);
+}
+
+.parse-status.error {
+  color: var(--color-error);
+}
+
+.parse-loading[hidden] {
+  display: none;
+}
+
+.parse-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--color-primary);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-primary-muted);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ---------- 配置区域 ---------- */
+.config-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.config-input {
+  flex: 1;
+  padding: 12px 16px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+.config-input--concurrent {
+  flex: 0 0 80px;
+  width: 80px;
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.config-concurrent-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.config-concurrent-unit {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.config-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.config-input:focus {
+  border-color: var(--border-emphasis);
+  box-shadow: var(--shadow-focus);
+}
+
+/* 配置状态提示：成功绿色，错误红色 */
+.config-status {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+
+.config-status.success {
+  color: var(--color-success);
+}
+
+.config-status.error {
+  color: var(--color-error);
+}
+
+/* ---------- 剧集列表区域 ---------- */
+.episode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.select-all-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+/* 全选复选框 */
+.select-all-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* 已选数量提示 */
+.selected-count {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* 剧集列表（无序列表） */
+.episode-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* 剧集条目 */
+.episode-item {
+  background-color: var(--bg-overlay);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  transition: background-color var(--transition-normal), border-color var(--transition-normal);
+}
+
+.episode-item:hover {
+  background-color: #1a4a80;
+}
+
+/* 选中状态 */
+.episode-item.is-selected {
+  background-color: var(--color-primary-muted);
+  border-color: var(--color-primary);
+}
+
+.episode-item label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 剧集复选框 */
+.episode-checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* 空状态占位 */
+.episode-empty {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 16px 0;
+}
+
+/* 提交下载按钮：独占一行 */
+.btn-submit {
+  width: 100%;
+  padding: 10px;
+  font-size: 1rem;
+}
+
+/* ---------- 任务列表区域 ---------- */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 任务卡片：圆角卡片，轻微阴影，hover 上浮 */
+.task-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--border-default); /* 默认灰色 */
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  padding-left: calc(var(--space-md) + 22px); /* 为复选框留空间 */
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  animation: fadeIn 0.3s ease;
+}
+
+.task-card-checkbox {
+  position: absolute;
+  top: var(--space-md);
+  left: var(--space-sm);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+  z-index: 1;
+}
+
+/* 左侧色条随状态变化 */
+.task-card[data-status="downloading"] { border-left-color: var(--color-primary); }
+.task-card[data-status="completed"]   { border-left-color: var(--color-success); }
+.task-card[data-status="failed"]      { border-left-color: var(--color-error); }
+.task-card[data-status="paused"]      { border-left-color: var(--color-warning); }
+.task-card[data-status="pending"],
+.task-card[data-status="recovering"]  { border-left-color: var(--color-grey); }
+.task-card[data-status="cancelled"]   { border-left-color: var(--color-grey); }
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 任务名称 */
+.task-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  word-break: break-all;
+}
+
+/* ---------- 任务状态标签 ---------- */
+.task-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color var(--transition-normal), color var(--transition-normal);
+}
+
+.status-pending    { background: var(--color-grey-muted);    color: var(--color-grey); }
+.status-downloading{ background: var(--color-primary-muted); color: var(--color-primary); animation: pulse 1.6s ease-in-out infinite; }
+.status-paused     { background: var(--color-warning-muted); color: var(--color-warning); }
+.status-completed  { background: var(--color-success-muted); color: var(--color-success); }
+.status-failed     { background: var(--color-error-muted);   color: var(--color-error); }
+.status-cancelled  { background: var(--color-grey-muted);    color: var(--color-grey); }
+.status-recovering { background: var(--color-grey-muted);    color: var(--color-grey); }
+
+/* 脉冲动画（用于 downloading 状态） */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shimmer {
+  to { left: 150%; }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 进度条 ---------- */
+.task-progress-bar {
+  width: 100%;
+  height: 10px;
+  background-color: var(--bg-overlay);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+/* 进度填充：渐变色，圆角，动画过渡 */
+.task-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border-radius: var(--radius-full);
+  transition: width var(--transition-slow);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* shimmer 仅在下载中状态显示 */
+.task-progress-fill.is-downloading::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* 进度条容器：进度条 + 百分比数字横向排列 */
+.task-progress-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+/* 进度条占满剩余宽度 */
+.task-progress-wrapper .task-progress-bar {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* 百分比数字 */
+.task-progress-pct {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 进度条完成状态：绿色 */
+.task-progress-fill.progress-completed {
+  background-color: var(--color-success);
+}
+
+/* 进度条失败状态：红色 */
+.task-progress-fill.progress-failed {
+  background-color: var(--color-error);
+}
+
+/* 进度条暂停状态：橙色 */
+.task-progress-fill.progress-paused {
+  background-color: var(--color-warning);
+}
+
+/* 速度与预计剩余时间 */
+.task-speed-eta {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+/* ---------- 任务操作按钮区域 ---------- */
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* ---------- 日志区域（折叠/展开） ---------- */
+.task-log {
+  border-top: 1px solid var(--border-default);
+  padding-top: 8px;
+}
+
+.task-log summary {
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  user-select: none;
+  list-style: none; /* 移除默认三角 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  transition: color var(--transition-fast);
+}
+
+.task-log summary:hover {
+  color: var(--color-primary);
+}
+
+/* 自定义箭头图标 */
+.task-log summary::before {
+  content: '▶';
+  font-size: 0.65rem;
+  transition: transform var(--transition-fast);
+  display: inline-block;
+}
+
+.task-log[open] summary::before {
+  transform: rotate(90deg);
+}
+
+/* 日志内容：等宽字体，深色背景，最大高度 240px，可滚动 */
+.task-log-content {
+  margin-top: 8px;
+  padding: 12px 14px;
+  background-color: #010409;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  font-size: 0.78rem;
+  color: #8b949e;
+  line-height: 1.6;
+  max-height: 240px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---------- 视频播放器区域 ---------- */
+.video-section {
+  /* 初始由 HTML hidden 属性控制显隐 */
+  animation: slideDown 0.3s ease;
+}
+
+.video-player {
+  width: 100%;
+  max-height: 500px;
+  border-radius: var(--radius-lg);
+  background-color: #000;
+  display: block;
+  box-shadow: var(--shadow-lg);
+  margin-top: 12px;
+}
+
+/* ---------- 滚动条美化（Webkit） ---------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-base);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-overlay);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}
+
+/* ── 模态框遮罩 ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+#delete-confirm-modal {
+  z-index: 1100;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+/* ── 模态框主体 ── */
+.modal-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  padding: var(--space-xl);
+  max-width: 480px;
+  width: calc(100% - 32px);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-warning);
+  margin-bottom: var(--space-sm);
+}
+
+.modal-desc {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.modal-file-list {
+  list-style: none;
+  margin-bottom: var(--space-lg);
+  max-height: 200px;
+  overflow-y: auto;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+
+.modal-file-list li {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.modal-file-list li:last-child {
+  border-bottom: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+}
+
+/* 危险操作按钮（覆盖并继续） */
+.btn-danger {
+  background-color: var(--color-error);
+  color: #fff;
+  border: none;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-error-hover);
+}
+
+/* ---------- 任务列表 Tab 导航 ---------- */
+.task-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: var(--space-md);
+}
+
+.task-tab {
+  padding: 8px 20px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+  margin-bottom: -1px;
+}
+
+.task-tab:hover:not(.is-active) {
+  color: var(--text-primary);
+}
+
+.task-tab.is-active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.task-tab-panel {
+  display: block;
+}
+
+.task-tab-panel--hidden {
+  display: none;
+}
+
+/* ---------- 任务工具栏（多选/批量删除） ---------- */
+.task-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border-muted);
+  margin-bottom: var(--space-sm);
+}
+
+.task-select-all-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.task-select-all-checkbox {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+.task-selected-count {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.task-card.is-checked {
+  background-color: var(--color-primary-muted);
+  border-color: var(--color-primary);
+}
+
+/* 模态框内复选框选项 */
+.modal-file-option {
+  margin-bottom: var(--space-md);
+}
+
+.modal-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.task-empty-hint {
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 20px 0;
+  font-size: 0.875rem;
+}
+
+/* ---------- 响应式：移动端适配（≤ 600px） ---------- */
+@media (max-width: 600px) {
+  .app-title {
+    font-size: 1.2rem;
+  }
+
+  .app-main {
+    padding: 16px 10px 32px;
+    gap: 14px;
+  }
+
+  .section {
+    padding: 14px 12px;
+  }
+
+  /* URL 输入行在小屏幕上垂直排列 */
+  .url-section .input-row,
+  .config-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .url-input,
+  .config-input {
+    width: 100%;
+  }
+
+  /* 任务操作按钮在小屏幕上允许换行 */
+  .task-actions {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .url-input,
+  .config-input {
+    min-height: 44px;
+  }
+
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+  }
+}
+
+/* ── prefers-reduced-motion 降级 ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   任务集合卡片（Task_Group_Card）样式
+   继承 .task-card 基础样式，添加分组卡片专属样式
+   ============================================================ */
+
+/* 任务集合卡片：继承卡片基础样式，添加可点击效果 */
+.group-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: 10px var(--space-md) 10px calc(var(--space-md) + 26px);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  position: relative;
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+  animation: fadeIn 0.3s ease;
+}
+
+/* 悬停时上浮效果 */
+.group-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 已完成分组卡片：绿色左边框 */
+.group-card.is-done {
+  border-left-color: var(--color-success);
+}
+
+/* 片名标题 */
+.group-card-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+
+/* 元信息：共 N 集 · 已完成 M 集 */
+.group-card-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+/* 进度条容器：进度条 + 百分比横向排列 */
+.group-card-progress-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+/* 进度条占满剩余宽度 */
+.group-card-progress-wrapper .task-progress-bar {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+/* 整体下载速度 */
+.group-card-speed {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  min-height: 1.2em;
+}
+
+/* 分组卡片复选框 */
+.group-card-checkbox {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* 选中状态：高亮边框 */
+.group-card.is-checked {
+  border-color: var(--color-primary, #4a9eff);
+  box-shadow: 0 0 0 2px rgba(74, 158, 255, 0.25);
+}
+
+/* ============================================================
+   宽版模态框修饰类（用于任务集合详情弹窗）
+   ============================================================ */
+
+/* 宽版弹窗：适合展示多列任务信息 */
+.modal-box--wide {
+  max-width: 680px;
+  width: calc(100% - 32px);
+  /* 弹窗内容较多，允许垂直滚动 */
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 弹窗头部：标题 + 关闭按钮 */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   弹窗工具栏（全选 + 已选数量 + 批量删除）
+   需求: 3.2, 3.6, 3.7
+   ============================================================ */
+
+/* 弹窗工具栏：flex 横向排列，垂直居中，底部分隔线 */
+.modal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-default);
+  margin-bottom: var(--space-sm);
+  flex-shrink: 0;
+}
+
+/* 全选标签：可点击，横向排列复选框与文字 */
+.modal-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 全选复选框 */
+.modal-toolbar input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+/* 已选数量文字：占满剩余空间，推开右侧按钮 */
+#modal-group-selected-count {
+  flex: 1;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ============================================================
+   弹窗任务列表（Task_Item 列表）
+   需求: 2.4, 2.5, 2.6, 2.7, 2.8
+   ============================================================ */
+
+/* 任务列表容器：无序列表，垂直排列，可滚动 */
+.task-item-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  flex: 1;
+  padding-right: 4px;
+}
+
+/* 单个任务行：flex 横向，复选框 + 内容区 */
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-md);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+/* 任务行选中高亮 */
+.task-item.is-checked {
+  background-color: var(--color-primary-muted);
+  border-color: var(--color-primary);
+}
+
+/* 任务行复选框：顶部对齐，固定尺寸 */
+.task-item-checkbox {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--color-primary);
+}
+
+/* 任务内容区：纵向排列，占满剩余宽度 */
+.task-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 剧集名称：加粗，超长截断 */
+.task-item-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+/* 错误信息：红色系，仅在有内容时可见（通过 JS 控制 hidden 属性） */
+.task-item-error {
+  font-size: 0.78rem;
+  color: var(--color-error);
+  word-break: break-all;
+}
+
+/* 无内容时隐藏错误信息 */
+.task-item-error:empty {
+  display: none;
+}

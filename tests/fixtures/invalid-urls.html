@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>非法 URL 测试页面</title>
+</head>
+<body>
+  <!-- 非法 URL 测试页面：混合有效 URL 和非法 URL -->
+  <!-- 用于测试解析器的 URL 校验逻辑（需求 1.4） -->
+  <div class="movie-info">
+    <p>片名：非法URL测试剧</p>
+  </div>
+
+  <div class="episode-list">
+    <!-- 有效的 http URL -->
+    有效集01$http://localhost:8080/valid/ep01.m3u8
+    <!-- 有效的 https URL -->
+    有效集02$https://localhost:8443/valid/ep02.m3u8
+    <!-- 非法：ftp 协议 -->
+    非法集01$ftp://localhost:21/invalid/ep01.m3u8
+    <!-- 非法：rtmp 协议 -->
+    非法集02$rtmp://localhost:1935/invalid/ep02.m3u8
+    <!-- 非法：rtsp 协议 -->
+    非法集03$rtsp://localhost:554/invalid/ep03.m3u8
+    <!-- 非法：file 协议 -->
+    非法集04$file:///local/path/invalid.m3u8
+    <!-- 有效的 http URL（验证过滤后仍保留有效项） -->
+    有效集03$http://localhost:8080/valid/ep03.m3u8
+  </div>
+
+  <!-- CSS 选择器格式中的非法 URL -->
+  <div class="playlist wbox">
+    <!-- 有效链接 -->
+    <a href="http://localhost:8080/valid/ep04.m3u8">有效集04</a>
+    <!-- 非法：无协议 -->
+    <a href="//localhost:8080/invalid/ep05.m3u8">非法集05</a>
+  </div>
+</body>
+</html>

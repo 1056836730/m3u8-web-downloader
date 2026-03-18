@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS 选择器格式测试页面</title>
+</head>
+<body>
+  <!-- CSS 选择器格式测试页面：包含 .playlist.wbox.ffm3u8 结构 -->
+  <!-- 此页面不包含"剧集名$m3u8链接"格式，用于测试 CSS 选择器回退策略 -->
+  <div class="movie-info">
+    <p>片名：CSS选择器测试剧</p>
+  </div>
+
+  <!-- 主要播放列表容器：.playlist.wbox.ffm3u8 -->
+  <div class="playlist wbox ffm3u8">
+    <!-- input 格式：value 为"剧集名$m3u8链接" -->
+    <input type="hidden" name="copy_ffm3u8[]" value="第01集$http://localhost:8080/css/ep01.m3u8">
+    <input type="hidden" name="copy_ffm3u8[]" value="第02集$http://localhost:8080/css/ep02.m3u8">
+    <input type="hidden" name="copy_ffm3u8[]" value="第03集$http://localhost:8080/css/ep03.m3u8">
+  </div>
+
+  <!-- 备用播放列表容器：.playlist.wbox（无 ffm3u8 类） -->
+  <div class="playlist wbox">
+    <!-- a 标签格式：href 直接为 m3u8 链接 -->
+    <a href="http://localhost:8080/css/ep04.m3u8">第04集</a>
+    <a href="http://localhost:8080/css/ep05.m3u8">第05集</a>
+  </div>
+</body>
+</html>

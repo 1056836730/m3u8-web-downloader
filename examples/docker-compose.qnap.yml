@@ -1,0 +1,90 @@
+version: '3.8'
+
+# ============================================================
+# 威联通 NAS（QNAP）专用配置
+# 使用方式：docker compose -f examples/docker-compose.qnap.yml up -d
+#
+# 威联通 NAS 说明：
+#   - 默认管理员用户 UID=1000, GID=1000（admin 组）
+#   - 可在威联通终端执行 `id` 命令确认当前用户的 UID/GID
+#   - 威联通共享文件夹路径通常为 /share/（Container Station 默认路径）
+#   - 常见路径：/share/CACHEDEV1_DATA/（第一块磁盘）
+#   - 也可使用 /share/homes/admin/ 等用户目录
+#   - 建议通过 Container Station 的文件管理器预先创建相关文件夹
+#
+# 快速开始：
+#   1. 将此文件复制到威联通任意目录
+#   2. 根据实际情况修改 volumes 中的宿主机路径
+#   3. 根据实际情况修改 PUID/PGID（执行 `id admin` 命令查看）
+#   4. 执行：docker compose -f docker-compose.qnap.yml up -d
+#   5. 浏览器访问：http://<NAS-IP>:5268
+# ============================================================
+
+services:
+  m3u8-downloader:
+    # 使用预构建镜像，支持 linux/amd64（x86 NAS）和 linux/arm64（ARM NAS）
+    # Docker 会自动拉取适合当前架构的镜像版本
+    image: m3u8-web-downloader:latest
+    container_name: m3u8-web-downloader
+    ports:
+      # HTTP 端口：宿主机端口:容器端口
+      # 如果 5268 端口已被占用，可修改左侧端口，例如 "8080:5268"
+      - "5268:5268"
+      # HTTPS 端口（启用 HTTPS 时取消注释）
+      # - "5269:5269"
+    volumes:
+      # 数据库持久化目录（存储任务记录，支持断点续传）
+      # 左侧为威联通宿主机路径，右侧为容器内路径（固定不变）
+      # 请将 /share/CACHEDEV1_DATA 替换为实际的磁盘路径
+      - /share/CACHEDEV1_DATA/m3u8-downloader/data:/data
+      # 视频文件下载目录
+      # 建议指向威联通共享文件夹，例如 /share/CACHEDEV1_DATA/Multimedia
+      - /share/CACHEDEV1_DATA/m3u8-downloader/downloads:/downloads
+      # SSL 证书目录（启用 HTTPS 时取消注释）
+      # - /share/CACHEDEV1_DATA/m3u8-downloader/certs:/data/certs:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=5268
+      # 最大并发下载任务数，建议根据 NAS 性能调整（1-5）
+      # 威联通低配机型建议设置为 1-2
+      - MAX_CONCURRENT=3
+      - DOWNLOAD_DIR=/downloads
+      - DATABASE_PATH=/data/tasks.db
+      - LOG_LEVEL=info
+      - FFMPEG_PATH=/app/bin/ffmpeg
+      - TEMP_DIR=/downloads/.temp
+      # 跨域配置：局域网内访问无需修改，远程访问建议设置为具体域名
+      - CORS_ORIGIN=*
+      # 威联通 NAS 默认 UID/GID
+      # admin 账户通常为 UID=1000, GID=1000
+      # 如需确认，在威联通终端执行：id admin
+      - PUID=1000
+      - PGID=1000
+      # HTTPS 配置（可选，证书文件存在时自动启用）
+      # - HTTPS_PORT=5269
+      # - SSL_CERT_PATH=/data/certs/cert.pem
+      # - SSL_KEY_PATH=/data/certs/key.pem
+    # 容器异常退出后自动重启（NAS 重启后也会自动启动）
+    restart: unless-stopped
+    # 资源限制：防止占用过多 NAS 资源影响其他服务
+    deploy:
+      resources:
+        limits:
+          # 内存上限：512MB，MAX_CONCURRENT=3 时推荐
+          # 如需更多并发，可适当增加（如 1G）
+          memory: 512M
+        reservations:
+          # 内存预留：保证容器至少可用 128MB
+          memory: 128M
+    # 日志限制：防止日志文件占满磁盘
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"   # 单个日志文件最大 10MB
+        max-file: "3"     # 最多保留 3 个日志文件
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5268/api/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

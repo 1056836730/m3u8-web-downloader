@@ -1,0 +1,68 @@
+version: '3.8'
+
+# ============================================================
+# 开发/本地测试用 Docker Compose 配置
+# 使用方式：docker compose up -d
+#
+# 说明：
+#   - 此配置使用本地构建镜像，适合开发和测试
+#   - 生产环境请使用 docker-compose.prod.yml
+#   - NAS 部署请使用 examples/ 目录下对应平台的配置文件
+# ============================================================
+
+services:
+  m3u8-downloader:
+    build:
+      context: .
+      # 多架构构建参数：构建时可通过 --build-arg TARGETARCH=arm64 指定目标架构
+      # 使用 docker buildx 构建多架构镜像时，TARGETARCH 由 buildx 自动注入
+      args:
+        - TARGETARCH=${TARGETARCH:-amd64}
+    # 或使用预构建镜像：image: your-registry/m3u8-web-downloader:latest
+    # 多架构部署时可指定平台（可选）：
+    # platform: linux/amd64   # x86 NAS（飞牛NAS fnOS x86、群晖 x86 等）
+    # platform: linux/arm64   # ARM NAS（飞牛NAS fnOS ARM、群晖新款、威联通 ARM 等）
+    container_name: m3u8-web-downloader
+    ports:
+      - "5268:5268"
+      # HTTPS 端口（启用 HTTPS 时取消注释）
+      # - "5269:5269"
+    volumes:
+      - ./data:/data              # 数据库持久化
+      - ./downloads:/downloads    # 视频文件持久化
+      # SSL 证书目录（启用 HTTPS 时取消注释，将宿主机证书目录挂载到容器）
+      # - /path/to/certs:/data/certs:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=5268
+      # 最大并发下载任务数（1-10，根据机器性能调整）
+      - MAX_CONCURRENT=3
+      - DOWNLOAD_DIR=/downloads
+      - DATABASE_PATH=/data/tasks.db
+      - LOG_LEVEL=info
+      # FFmpeg 二进制路径（容器内路径，通常无需修改）
+      - FFMPEG_PATH=/app/bin/ffmpeg
+      # 临时文件目录（下载过程中的中间 TS 分片文件）
+      - TEMP_DIR=/downloads/.temp
+      # 跨域配置：生产环境建议设置为具体域名，如 https://your-domain.com
+      - CORS_ORIGIN=*
+      # NAS 部署：设置为 NAS 宿主机用户的 UID/GID，避免文件权限问题
+      # 飞牛NAS fnOS 默认：PUID=1000, PGID=1000（可在 fnOS 终端执行 id 命令确认）
+      # 群晖默认：PUID=1026, PGID=100
+      # 威联通默认：PUID=1000, PGID=1000
+      - PUID=1000
+      - PGID=1000
+      # HTTPS 配置（可选，证书文件存在时自动启用 HTTPS）
+      # SSL_CERT_PATH: 容器内证书文件路径，需与上方 volumes 中的挂载路径对应
+      # - SSL_CERT_PATH=/data/certs/cert.pem
+      # SSL_KEY_PATH: 容器内私钥文件路径
+      # - SSL_KEY_PATH=/data/certs/key.pem
+      # HTTPS_PORT: HTTPS 监听端口，默认 5269
+      # - HTTPS_PORT=5269
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:5268/api/health', (r) => { process.exit(r.statusCode === 200 ? 0 : 1); })"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s

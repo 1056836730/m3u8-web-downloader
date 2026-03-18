@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M3U8 Web 下载器</title>
+  <!-- 引入样式文件（任务 11.2 实现） -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== URL 输入区域（对应需求 1、2） ===== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <h1 class="app-title">📥 M3U8 Web 下载器</h1>
+      <p class="app-subtitle">支持多集批量下载 · 实时进度推送 · 在线预览</p>
+    </div>
+    <!-- 右上角设置按钮 -->
+    <button id="settings-btn" class="btn-settings" aria-label="设置" title="设置">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </header>
+
+  <main class="app-main">
+
+    <!-- URL 输入区域 -->
+    <section class="section url-section" aria-label="URL 输入">
+      <div class="input-row">
+        <!-- 目标影视网站 URL 输入框 -->
+        <input
+          type="url"
+          id="url-input"
+          class="url-input"
+          placeholder="请输入目标影视网站 URL，例如 https://example.com/video.html"
+          autocomplete="off"
+        />
+        <!-- 解析按钮：触发后端页面解析 -->
+        <button id="parse-btn" class="btn btn-primary">解析</button>
+      </div>
+      <!-- 解析加载指示器：解析请求进行中时显示 -->
+      <p id="parse-loading" class="parse-loading" hidden aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        正在解析，请稍候…
+      </p>
+      <!-- 解析状态提示：显示解析中/错误信息 -->
+      <p id="parse-status" class="parse-status" aria-live="polite"></p>
+    </section>
+
+    <!-- ===== 剧集列表区域（对应需求 2） ===== -->
+    <section class="section episode-section" aria-label="剧集列表">
+      <!-- 解析结果片名显示 -->
+      <h2 id="parse-title" class="section-title" hidden></h2>
+      <div class="episode-header">
+        <label class="select-all-label">
+          <!-- 全选/取消全选复选框 -->
+          <input type="checkbox" id="select-all" class="select-all-checkbox" />
+          全选
+        </label>
+        <!-- 已选剧集数量实时显示 -->
+        <span id="selected-count" class="selected-count">已选 0 集</span>
+      </div>
+
+      <!-- 剧集列表容器：由 JS 动态渲染剧集条目 -->
+      <ul id="episode-list" class="episode-list" aria-label="剧集条目列表">
+        <!-- 剧集条目由 app.js 动态插入，结构示例：
+          <li class="episode-item">
+            <label>
+              <input type="checkbox" class="episode-checkbox" data-url="..." data-name="..." />
+              第01集
+            </label>
+          </li>
+        -->
+      </ul>
+
+      <!-- 提交下载按钮：将已选剧集作为独立任务提交 -->
+      <button id="submit-btn" class="btn btn-primary btn-submit" disabled>
+        提交下载
+      </button>
+    </section>
+
+    <!-- ===== 任务列表区域（对应需求 5、6、15） ===== -->
+    <section class="section task-section" aria-label="下载任务列表">
+      <h2 class="section-title">下载任务</h2>
+
+      <!-- Tab 导航 -->
+      <div class="task-tabs" role="tablist">
+        <button
+          id="tab-active"
+          class="task-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="tab-panel-active"
+        >下载中</button>
+        <button
+          id="tab-done"
+          class="task-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="tab-panel-done"
+        >已完成</button>
+      </div>
+
+      <!-- 下载中 Tab 内容 -->
+      <div id="tab-panel-active" class="task-tab-panel" role="tabpanel" aria-labelledby="tab-active">
+        <div class="task-toolbar" id="task-toolbar-active">
+          <label class="task-select-all-label">
+            <input type="checkbox" id="select-all-active" class="task-select-all-checkbox" />
+            全选
+          </label>
+          <span id="selected-count-active" class="task-selected-count">已选 0 项</span>
+          <button id="batch-delete-active" class="btn btn-sm btn-danger" disabled>批量删除</button>
+        </div>
+        <div id="task-list-active" class="task-list">
+          <p class="task-empty-hint">暂无进行中的任务</p>
+        </div>
+      </div>
+
+      <!-- 已完成 Tab 内容 -->
+      <div id="tab-panel-done" class="task-tab-panel task-tab-panel--hidden" role="tabpanel" aria-labelledby="tab-done">
+        <div class="task-toolbar" id="task-toolbar-done">
+          <label class="task-select-all-label">
+            <input type="checkbox" id="select-all-done" class="task-select-all-checkbox" />
+            全选
+          </label>
+          <span id="selected-count-done" class="task-selected-count">已选 0 项</span>
+          <button id="batch-delete-done" class="btn btn-sm btn-danger" disabled>批量删除</button>
+        </div>
+        <div id="task-list-done" class="task-list">
+          <p class="task-empty-hint">暂无已完成的任务</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 视频播放器区域（对应需求 8） ===== -->
+    <!-- 初始隐藏，用户点击"在线播放"后由 JS 显示 -->
+    <section
+      id="video-player-container"
+      class="section video-section"
+      aria-label="在线播放器"
+      hidden
+    >
+      <h2 class="section-title">在线播放</h2>
+      <!-- 关闭播放器按钮：隐藏播放器区域 -->
+      <button id="close-player-btn" class="btn btn-secondary btn-sm">关闭播放器</button>
+      <!-- 内嵌 HTML5 视频播放器，支持 Range 请求实现拖拽定位 -->
+      <video
+        id="video-player"
+        class="video-player"
+        controls
+        preload="metadata"
+      >
+        您的浏览器不支持 HTML5 视频播放。
+      </video>
+    </section>
+
+    <!-- 文件覆盖确认模态框（需求 14） -->
+    <div id="overwrite-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="modal-title">
+      <div class="modal-box">
+        <h3 id="modal-title" class="modal-title">⚠️ 文件已存在</h3>
+        <p class="modal-desc">以下文件在下载目录中已存在，继续下载将覆盖这些文件：</p>
+        <ul id="modal-file-list" class="modal-file-list"></ul>
+        <div class="modal-actions">
+          <button id="modal-cancel-btn" class="btn btn-secondary">取消</button>
+          <button id="modal-confirm-btn" class="btn btn-danger">覆盖并继续</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 删除已完成任务确认模态框 -->
+    <div id="delete-confirm-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="delete-modal-title">
+      <div class="modal-box">
+        <h3 id="delete-modal-title" class="modal-title">🗑️ 删除任务</h3>
+        <p class="modal-desc">是否同时删除已下载的视频文件？</p>
+        <div class="modal-actions">
+          <button id="delete-cancel-btn" class="btn btn-secondary">取消</button>
+          <button id="delete-keep-file-btn" class="btn btn-secondary">仅删除记录</button>
+          <button id="delete-with-file-btn" class="btn btn-danger">同时删除文件</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 任务集合详情弹窗（task-group 功能） -->
+    <div id="task-group-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="task-group-modal-title">
+      <div class="modal-box modal-box--wide">
+        <!-- 标题栏 -->
+        <div class="modal-header">
+          <h3 id="task-group-modal-title" class="modal-title"></h3>
+          <button id="task-group-modal-close" class="btn btn-secondary btn-sm">关闭</button>
+        </div>
+        <!-- 工具栏：全选 + 已选数量 + 批量删除 -->
+        <div class="modal-toolbar">
+          <label class="modal-select-all-label">
+            <input type="checkbox" id="modal-group-select-all" />
+            全选
+          </label>
+          <span id="modal-group-selected-count" class="modal-selected-count">已选 0 项</span>
+          <button id="modal-group-batch-delete" class="btn btn-sm btn-danger" disabled>批量删除</button>
+        </div>
+        <!-- 任务条目列表 -->
+        <ul id="task-group-modal-list" class="task-item-list"></ul>
+      </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div id="settings-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="settings-modal-title">
+      <div class="modal-box modal-box--settings">
+        <div class="modal-header">
+          <h3 id="settings-modal-title" class="modal-title">⚙️ 设置</h3>
+          <button id="settings-modal-close" class="btn btn-secondary btn-sm">关闭</button>
+        </div>
+
+        <div class="settings-group">
+          <label class="settings-label" for="download-dir-input">下载目录</label>
+          <input type="text" id="download-dir-input" class="config-input settings-input"
+            placeholder="例如 /downloads 或 D:\downloads" />
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-group">
+            <label class="settings-label" for="concurrent-input">同时下载数</label>
+            <div class="settings-input-row">
+              <input type="number" id="concurrent-input" class="config-input config-input--concurrent"
+                min="1" max="10" value="3" aria-label="最大同时下载数量" />
+              <span class="config-concurrent-unit">个</span>
+            </div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-label" for="parser-timeout-input">解析超时</label>
+            <div class="settings-input-row">
+              <input type="number" id="parser-timeout-input" class="config-input config-input--concurrent"
+                min="3" max="120" value="20" />
+              <span class="config-concurrent-unit">秒</span>
+            </div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-label" for="parser-retries-input">重试次数</label>
+            <div class="settings-input-row">
+              <input type="number" id="parser-retries-input" class="config-input config-input--concurrent"
+                min="1" max="10" value="3" />
+              <span class="config-concurrent-unit">次</span>
+            </div>
+          </div>
+          <div class="settings-group">
+            <label class="settings-label" for="parser-retry-delay-input">重试间隔</label>
+            <div class="settings-input-row">
+              <input type="number" id="parser-retry-delay-input" class="config-input config-input--concurrent"
+                min="500" max="30000" step="500" value="1000" />
+              <span class="config-concurrent-unit">ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <p id="config-status" class="config-status" aria-live="polite" style="flex:1;text-align:left;margin:0"></p>
+          <button id="save-config-btn" class="btn btn-primary">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 批量删除确认模态框 -->
+    <div id="batch-delete-modal" class="modal-overlay" hidden aria-modal="true" role="dialog" aria-labelledby="batch-delete-modal-title">
+      <div class="modal-box">
+        <h3 id="batch-delete-modal-title" class="modal-title">🗑️ 批量删除</h3>
+        <p id="batch-delete-modal-desc" class="modal-desc"></p>
+        <div id="batch-delete-modal-file-option" class="modal-file-option" hidden>
+          <label class="modal-checkbox-label">
+            <input type="checkbox" id="batch-delete-with-file" checked />
+            同时删除已下载的视频文件
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="batch-delete-cancel-btn" class="btn btn-secondary">取消</button>
+          <button id="batch-delete-confirm-btn" class="btn btn-danger">确认删除</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== 引入前端 JS（任务 11.3+ 实现，包含 WebSocket 连接逻辑） ===== -->
+  <script src="app.js"></script>
+
+</body>
+</html>
